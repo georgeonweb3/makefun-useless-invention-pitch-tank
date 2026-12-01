@@ -28,8 +28,13 @@ writeFileSync(join(outDir, "entry.txt"), LINE, "utf8");
 
 // Read-back verification: what landed on disk must be byte-identical
 // to the winning line, or the run fails loudly instead of shipping a
-// truncated or altered entry to the gate.
+// truncated or altered entry to the gate. Byte length is checked too,
+// so a stray newline or an encoding change cannot slip past a string
+// comparison that normalises either.
 const written = readFileSync(join(outDir, "entry.txt"), "utf8");
 if (written !== LINE) {
   throw new Error("read-back verification failed: entry.txt does not match the winning line");
+}
+if (Buffer.byteLength(written, "utf8") !== Buffer.byteLength(LINE, "utf8")) {
+  throw new Error("read-back verification failed: entry.txt byte length changed");
 }
